@@ -69,6 +69,8 @@ python3 -m http.server 8080
 ## Testing
 
 ```bash
+npm install
+npx playwright install --with-deps chromium   # first time only (E2E browsers)
 npm test             # 52 unit tests: engine, GIF encoder, exporter contracts (node --test)
 npm run test:e2e     # Playwright: boot, drawing, undo/redo, real GIF/MP4/PNG downloads + ffprobe checks
 npm run test:all     # both
