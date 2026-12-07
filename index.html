@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -8,7 +8,23 @@
       content="JigglePaint — draw wiggly pixel art in your browser and export it as a looping GIF or video. No sign-up, everything stays on your device."
     />
     <meta name="theme-color" content="#f7efdf" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the saved / system theme before first paint (no light flash).
+      (function () {
+        try {
+          var stored = localStorage.getItem('jigglepaint.theme');
+          var dark =
+            stored === 'dark' ||
+            (stored !== 'light' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <title>JigglePaint — draw wiggly pixel art</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
@@ -79,6 +95,25 @@
             </span>
             <span class="icon-play" aria-hidden="true" hidden>
               <svg viewBox="0 0 24 24"><path d="M7 4.5 20 12 7 19.5z" fill="currentColor" /></svg>
+            </span>
+          </button>
+          <button
+            id="btn-theme"
+            class="btn btn-icon theme-toggle"
+            type="button"
+            aria-label="Switch to dark mode"
+            title="Switch to dark mode (T)"
+          >
+            <span class="icon-sun" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2.2" />
+                <path d="M12 2.6v2.5M12 18.9v2.5M2.6 12h2.5M18.9 12h2.5M5.4 5.4 7 7M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="icon-moon" aria-hidden="true" hidden>
+              <svg viewBox="0 0 24 24">
+                <path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.3 8.3 0 1 0 10.8 10.8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+              </svg>
             </span>
           </button>
           <button id="btn-export" class="btn btn-primary" type="button">
@@ -202,6 +237,7 @@
               <li><kbd>B</kbd><span>brush</span></li>
               <li><kbd>E</kbd><span>eraser</span></li>
               <li><kbd>Space</kbd><span>play / pause</span></li>
+              <li><kbd>T</kbd><span>dark / light</span></li>
               <li><kbd>1</kbd>–<kbd>8</kbd><span>brushes</span></li>
               <li><kbd>Ctrl</kbd>+<kbd>Z</kbd><span>undo</span></li>
               <li><kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>Z</kbd><span>redo</span></li>

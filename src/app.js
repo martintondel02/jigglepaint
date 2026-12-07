@@ -213,6 +213,26 @@ class JiggleApp {
     this.setPlaying(!this.project.settings.playing);
   }
 
+  /** @returns {'light'|'dark'} */
+  getTheme() {
+    return this.ui && typeof this.ui.getTheme === 'function' ? this.ui.getTheme() : 'light';
+  }
+
+  /**
+   * @param {'light'|'dark'} theme
+   * @param {{persist?: boolean, announce?: boolean}} [options]
+   */
+  setTheme(theme, options = {}) {
+    this.ui.setTheme(theme, options);
+    if (options.announce !== false) {
+      this.ui.setStatus(theme === 'dark' ? 'Dark mode on' : 'Light mode on');
+    }
+  }
+
+  toggleTheme() {
+    this.ui.toggleTheme();
+  }
+
   /** @param {number} mult */
   setWiggle(mult) {
     this.project.settings.wiggle = clampNumber(mult, 0.2, 2, 1);
@@ -756,6 +776,9 @@ class JiggleApp {
       setPlaying: (playing) => app.setPlaying(playing),
       setWiggle: (value) => app.setWiggle(value),
       setSpeed: (value) => app.setSpeed(value),
+      getTheme: () => app.getTheme(),
+      setTheme: (theme, options) => app.setTheme(theme, options),
+      toggleTheme: () => app.toggleTheme(),
       addTestStroke: (options) => app.addTestStroke(options),
       clear: () => app.clearCanvas(),
       undo: () => app.undo(),

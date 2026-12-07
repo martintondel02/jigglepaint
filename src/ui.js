@@ -6,7 +6,7 @@
  * state lives in `app.js`; this module only mutates it through its public
  * methods and then calls `sync()` to reflect it in the DOM.
  */
-import { BG_OPTIONS, PALETTE, contrastInk } from './engine/color.js';
+import { BG_OPTIONS, PALETTE, contrastInk, rgbaString } from './engine/color.js';
 import { BRUSHES } from './engine/brushes.js';
 import { CANVAS_PRESETS } from './engine/project.js';
 import { drawBrushSample } from './engine/renderer.js';
@@ -55,6 +55,9 @@ export function initUI(app) {
     undo: $('btn-undo'),
     redo: $('btn-redo'),
     play: $('btn-play'),
+    themeToggle: $('btn-theme'),
+    themeIconSun: /** @type {HTMLElement} */ (document.querySelector('#btn-theme .icon-sun')),
+    themeIconMoon: /** @type {HTMLElement} */ (document.querySelector('#btn-theme .icon-moon')),
     exportBtn: $('btn-export'),
     playIconPause: /** @type {HTMLElement} */ (document.querySelector('#btn-play .icon-pause')),
     playIconPlay: /** @type {HTMLElement} */ (document.querySelector('#btn-play .icon-play')),
@@ -231,6 +234,78 @@ export function initUI(app) {
   });
   refs.clear.addEventListener('click', () => app.requestClear());
 
+  /* ----------------------------- theme (light / dark) ----------------------------- */
+
+  const THEME_KEY = 'jigglepaint.theme';
+  const darkMedia =
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+
+  /** @returns {'light'|'dark'} */
+  function getTheme() {
+    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  }
+
+  /** @returns {'light'|'dark'|null} the user's explicit choice, if any */
+  function storedTheme() {
+    try {
+      const value = localStorage.getItem(THEME_KEY);
+      return value === 'dark' || value === 'light' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function syncThemeButton() {
+    const dark = getTheme() === 'dark';
+    const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    refs.themeToggle.setAttribute('aria-label', label);
+    refs.themeToggle.setAttribute('aria-pressed', String(dark));
+    refs.themeToggle.title = `${label} (T)`;
+    if (refs.themeIconSun) refs.themeIconSun.hidden = !dark;
+    if (refs.themeIconMoon) refs.themeIconMoon.hidden = dark;
+  }
+
+  /**
+   * @param {'light'|'dark'} theme
+   * @param {{persist?: boolean, announce?: boolean}} [options]
+   */
+  function setTheme(theme, options = {}) {
+    const { persist = true, announce = false } = options;
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {
+        /* private mode: theme still applies for this session */
+      }
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#151020' : '#f7efdf');
+    syncThemeButton();
+    if (announce) setStatus(next === 'dark' ? 'Dark mode on' : 'Light mode on');
+  }
+
+  function toggleTheme() {
+    setTheme(getTheme() === 'dark' ? 'light' : 'dark', { persist: true, announce: true });
+  }
+
+  refs.themeToggle.addEventListener('click', toggleTheme);
+
+  // Follow the OS theme until the user makes an explicit choice.
+  if (darkMedia) {
+    const onSystemThemeChange = (event) => {
+      if (!storedTheme()) setTheme(event.matches ? 'dark' : 'light', { persist: false });
+    };
+    if (typeof darkMedia.addEventListener === 'function') {
+      darkMedia.addEventListener('change', onSystemThemeChange);
+    } else if (typeof darkMedia.addListener === 'function') {
+      darkMedia.addListener(onSystemThemeChange);
+    }
+  }
+
   /* ----------------------------- keyboard shortcuts ----------------------------- */
 
   document.addEventListener('keydown', (event) => {
@@ -268,6 +343,9 @@ export function initUI(app) {
     } else if (key === 'e') {
       event.preventDefault();
       app.setTool('eraser');
+    } else if (key === 't') {
+      event.preventDefault();
+      toggleTheme();
     } else if (event.key === ' ' && !(target instanceof HTMLElement && target.tagName === 'BUTTON')) {
       event.preventDefault();
       app.togglePlaying();
@@ -398,6 +476,9 @@ export function initUI(app) {
 
     syncCanvasSizeSelect();
     refs.canvasHint.classList.toggle('is-hidden', project.strokes.length > 0);
+    // The hint sits on the artwork, not the UI: keep it readable on every bg.
+    refs.canvasHint.style.color = rgbaString(contrastInk(project.bg), 0.55);
+    syncThemeButton();
   }
 
   function buildCanvasSizeOptions() {
@@ -781,6 +862,10 @@ export function initUI(app) {
 
   /* ----------------------------- finish init ----------------------------- */
 
+  // Reflect the theme chosen by the inline pre-paint script (or the system).
+  setTheme(getTheme(), { persist: false });
+  syncThemeButton();
+
   if (refs.app) refs.app.setAttribute('aria-busy', 'false');
 
   return {
@@ -795,5 +880,8 @@ export function initUI(app) {
     confirm,
     openExportDialog,
     closeExportDialog,
+    getTheme,
+    setTheme,
+    toggleTheme,
   };
 }

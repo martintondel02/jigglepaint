@@ -23,6 +23,8 @@ app later with Capacitor. See [`PLAN.md`](PLAN.md) for the product roadmap and
 - **Live animation** — play/pause, wiggle amplitude (20–200 %), animation speed (25–250 %),
   deterministic so screen and export match.
 - **Eraser, undo/redo (80 steps), clear canvas**, 5 background colors, canvas size presets.
+- **Light & dark themes** — one-click sun/moon toggle (`T`), remembers your choice, and follows your
+  OS `prefers-color-scheme` until you pick one. Both themes keep the chunky pixel-art look.
 - **Autosave** to localStorage + save/load project files (`.jigglepaint.json`).
 - **Exports**
   - **GIF**: fps 10/12/15/20, loop length 1–4 s, 1×/2×/3× size, 32–256 colors, infinite loop.
@@ -36,6 +38,10 @@ app later with Capacitor. See [`PLAN.md`](PLAN.md) for the product roadmap and
   that ships), no build step, no CDN.
 
 ![JigglePaint mobile screenshot](docs/screenshots/mobile.png)
+
+Dark mode keeps the same pixel-art toy aesthetic and can follow your OS preference:
+
+![JigglePaint dark mode screenshot](docs/screenshots/dark.png)
 
 ## Quick start
 
@@ -62,6 +68,7 @@ python3 -m http.server 8080
 | Switch brush | `1`–`8` or click a brush card |
 | Undo / redo | `Ctrl/Cmd+Z` / `Shift+Ctrl/Cmd+Z` (or `Ctrl+Y`) |
 | Play / pause animation | `Space` or the play button |
+| Toggle light / dark theme | `T` or the sun/moon button in the header |
 | Export | **Export** button → GIF / Video / PNG |
 | Change color | Palette swatch or the custom color input |
 | Clear canvas | **Clear canvas** (asks for confirmation, undoable) |

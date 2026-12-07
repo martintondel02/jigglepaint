@@ -35,6 +35,7 @@ A working, tested browser app (`npm run dev` → `http://127.0.0.1:4180`):
 | Brushes | 8 animated brushes: Scribble, Pencil, Marker, Spray, Bubbles, Zigzag, Wobble, Dashes |
 | Animation | Live deterministic wiggle, play/pause, Wiggle amplitude slider (20–200 %), Speed slider (25–250 %), single global loop |
 | Editing | Undo/redo (80 steps), eraser, clear canvas, brush size 1–24, autosave to localStorage, save/load `.jigglepaint.json` project files |
+| Theming | Light + dark UI themes with sun/moon toggle (`T`), system-preference aware until the user picks one, choice persisted; artwork/palette and exports are theme-independent |
 | Export | Animated **GIF** (fps/length/size/colors options, loops forever), **video** (MP4 where supported, WebM fallback, 24/30/60 fps, 1×–3× scale), **PNG** snapshot |
 | Mobile | Responsive layout with canvas-first ordering, horizontal palette/brush scroll rows, 44 px touch targets, pointer/touch/stylus input (`pointerdown` + coalesced events) |
 | PWA | Web app manifest, 192/512/maskable icons, generated SVG icon + favicon, network-first service worker (offline app shell), installable |
