@@ -1,6 +1,6 @@
 {
   "name": "jigglepaint",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "description": "JigglePaint - draw wiggly pixel art in the browser and export it as GIF or video.",
   "type": "module",
@@ -11,12 +11,27 @@
     "test": "node --test",
     "test:e2e": "playwright test",
     "test:all": "npm run test && npm run test:e2e",
-    "test:unit": "node --test"
+    "test:unit": "node --test",
+    "build:web": "node scripts/build-web.mjs",
+    "android:sync": "npm run build:web && cap sync android",
+    "android:open": "cap open android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleRelease",
+    "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:icons": "node scripts/gen-icons.mjs && capacitor-assets generate --android --assetPath resources"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "gifenc": "1.0.3"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1",
     "playwright": "1.65.2"
   }
 }

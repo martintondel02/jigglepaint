@@ -1352,3 +1352,35 @@ kbd {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Native (Capacitor / Android) shell adjustments
+   ========================================================================== */
+
+html.is-native-app {
+  overscroll-behavior: none;
+}
+
+html.is-native-app body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.is-native-app input,
+html.is-native-app select,
+html.is-native-app textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* The native shell is edge-to-edge on Android 15+: keep chrome inside the
+   status bar / gesture-bar insets while staying compact. */
+html.is-native-app .topbar {
+  padding-top: calc(4px + env(safe-area-inset-top, 0px));
+}
+
+html.is-native-app .bottombar {
+  padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+}

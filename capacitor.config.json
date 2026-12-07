@@ -1,0 +1,12 @@
+{
+  "appId": "com.jigglepaint.app",
+  "appName": "JigglePaint",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#f7efdf",
+    "allowMixedContent": false
+  }
+}

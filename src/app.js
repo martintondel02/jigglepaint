@@ -21,8 +21,9 @@ import {
   readProjectFile,
   saveAutosave,
 } from './storage.js';
+import { deliverExportNative, initNative, isNativeApp } from './native.js';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.3.0';
 const SAVE_DEBOUNCE_MS = 450;
 const DEFAULT_GIF = Object.freeze({ fps: 12, duration: 2, scale: 2, maxColors: 128 });
 const DEFAULT_VIDEO = Object.freeze({ fps: 30, duration: 2, scale: 2 });
@@ -134,6 +135,9 @@ class JiggleApp {
     this.startLoop();
     this.exposeTestHooks();
     this.registerServiceWorker();
+    initNative().catch(() => {
+      /* native chrome is optional; never block boot on it */
+    });
 
     // Fit again after fonts/layout settle.
     if (document.fonts && document.fonts.ready) {
@@ -655,6 +659,24 @@ class JiggleApp {
     downloadBlob(blob, filename);
   }
 
+  /**
+   * Deliver an export to the user: native Android share sheet when running in
+   * the Capacitor shell, otherwise a normal browser download.
+   * @param {Blob} blob
+   * @param {string} filename
+   * @returns {Promise<{native: boolean, shared: boolean}>}
+   */
+  async deliverExport(blob, filename) {
+    if (isNativeApp()) {
+      const result = await deliverExportNative(blob, filename);
+      if (result.delivered) {
+        return { native: true, shared: result.method === 'share' };
+      }
+    }
+    downloadBlob(blob, filename);
+    return { native: false, shared: false };
+  }
+
   /* ----------------------------- persistence ----------------------------- */
 
   autoSaveSoon() {
@@ -726,6 +748,7 @@ class JiggleApp {
 
   registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
+    if (isNativeApp()) return; // the native bundle is already fully offline
     const { protocol, hostname } = window.location;
     const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
     if (protocol !== 'https:' && !isLocal) return;
@@ -744,6 +767,7 @@ class JiggleApp {
     const hooks = {
       ready: true,
       version: APP_VERSION,
+      isNative: () => isNativeApp(),
       getProject: () => structuredClone(app.project),
       getState: () => ({
         strokeCount: app.project.strokes.length,

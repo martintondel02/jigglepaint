@@ -34,7 +34,7 @@ export const SCREENSHOTS_DIR = path.join(HERE, 'screenshots');
 export const FFPROBE_BIN = process.env.FFPROBE_BIN || '/usr/bin/ffprobe';
 
 /** Version expected from window.__jiggle.version (see docs/CONTRACTS.md). */
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.3.0';
 
 /** Canonical palette from docs/CONTRACTS.md (`PALETTE` in src/engine/color.js). */
 export const PALETTE = Object.freeze([

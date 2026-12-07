@@ -3,7 +3,7 @@
 **One-liner:** a browser-based drawing toy where every line wiggles, with a candy-pixel
 palette and one-tap export to looping GIF or video — built to become an Android app later.
 
-**Status:** v0.1 MVP is **built and verified** (2026-12-07). This document is the living
+**Status:** v0.3.0 (2026-12-08) — browser MVP, light/dark themes and the **Android app** are built and verified. This document is the living
 plan: what shipped, the competitive snapshot, the architecture we chose, and the milestone
 roadmap to the Android app and beyond.
 
@@ -39,7 +39,9 @@ A working, tested browser app (`npm run dev` → `http://127.0.0.1:4180`):
 | Export | Animated **GIF** (fps/length/size/colors options, loops forever), **video** (MP4 where supported, WebM fallback, 24/30/60 fps, 1×–3× scale), **PNG** snapshot |
 | Mobile | Responsive layout with canvas-first ordering, horizontal palette/brush scroll rows, 44 px touch targets, pointer/touch/stylus input (`pointerdown` + coalesced events) |
 | PWA | Web app manifest, 192/512/maskable icons, generated SVG icon + favicon, network-first service worker (offline app shell), installable |
-| Quality | 52 unit tests (engine + exporters), Playwright E2E suite (desktop + mobile + real exports, ffprobe-validated), console-error-free boot |
+| Android | Capacitor 9 app (minSdk 26, targetSdk 36): native share-sheet delivery of GIF/MP4/PNG exports, haptics, themed status bar, hardware back handling, adaptive icons + splash, signed release APK |
+| Distribution | Public GitHub repo, GitHub Releases with APK + SHA-256, GitHub Actions APK build, GitHub Pages web deploy |
+| Quality | 52 unit tests (engine + exporters), Playwright E2E suite (desktop + mobile + real exports + dark mode, ffprobe-validated), console-error-free boot |
 | Perf/scale | No frameworks, no build step, no CDN, ~0 runtime dependencies except vendored `gifenc`; deterministic rendering so screen pixels match exported frames |
 
 **Verified export evidence (headless Chromium, 320×320 project):**
@@ -160,7 +162,9 @@ a 5-minute soak test does not leak memory beyond 10 %.
 **Exit criteria:** MP4 export completes (no real-time dependency) at 1080p/30 fps for a 5 s loop
 under 10 s on desktop; exported files play in Chrome/Safari/ffprobe; GIF presets validated.
 
-### M4 — Android app (2–3 weeks incl. store review)
+### M4 — Android app ✅ shell shipped in v0.3.0 (store release remaining)
+
+Shipped: Capacitor 9 shell, native share/save flow, haptics, status bar, back button, adaptive icons/splash, signed APK on GitHub Releases, CI APK builds. Remaining: Play Store listing (Phase D).
 
 Recommended path: **Capacitor** shell around the existing static web app (see `docs/ANDROID.md`
 for the full runbook). Why not TWA/PWA-only: native share sheet, file save to Photos/Downloads,
@@ -323,7 +327,7 @@ docs/ANDROID.md               Capacitor runbook for M4
 | M1.5 Frames timeline | 2–4 days | M1 |
 | M2 Depth & ergonomics | 1–2 weeks | M1.5 |
 | M3 Export pro | 2–3 weeks | M2 (WebCodecs can start after M1.5) |
-| M4 Android + store | 2–3 weeks + review | M1.5–M2 (start shell early, in parallel) |
+| M4 Android | ✅ shell + APK shipped v0.3.0; Play Store listing 3–5 days + review | M1.5–M2 |
 | M5 Growth/community | ongoing | M4, backend decision |
 
 Suggested order: **M1.5 → M4 shell (internal Android build) → M2 → M3 → M4 release → M5**. Wrapping

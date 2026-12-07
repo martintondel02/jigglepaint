@@ -285,6 +285,8 @@ export function initUI(app) {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', next === 'dark' ? '#151020' : '#f7efdf');
     syncThemeButton();
+    // Let the native shell (Android status bar) follow the theme.
+    window.dispatchEvent(new CustomEvent('jiggle-theme', { detail: { theme: next } }));
     if (announce) setStatus(next === 'dark' ? 'Dark mode on' : 'Light mode on');
   }
 
@@ -840,9 +842,13 @@ export function initUI(app) {
       }
       if (controller.signal.aborted) throw new DOMException('Export cancelled', 'AbortError');
       setProgress(1, 'Saving…');
-      app.downloadArtwork(blob, filename);
       closeExportDialog(true);
-      toast(`${format.toUpperCase()} saved — ${formatBytes(blob.size)}`);
+      const delivery = await app.deliverExport(blob, filename);
+      if (delivery.native) {
+        toast(`${format.toUpperCase()} ready — share or save it from the Android sheet`);
+      } else {
+        toast(`${format.toUpperCase()} saved — ${formatBytes(blob.size)}`);
+      }
       setStatus('Export complete');
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {

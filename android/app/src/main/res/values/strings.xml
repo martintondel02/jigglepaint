@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">JigglePaint</string>
+    <string name="title_activity_main">JigglePaint</string>
+    <string name="package_name">com.jigglepaint.app</string>
+    <string name="custom_url_scheme">com.jigglepaint.app</string>
+</resources>

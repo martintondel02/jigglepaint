@@ -215,3 +215,78 @@ for (const output of outputs) {
 
 writeFileSync(resolve(ICON_DIR, 'icon.svg'), ICON_SVG);
 console.log('icons/icon.svg');
+
+/* ------------------------- Android / Capacitor assets ------------------------- */
+
+/**
+ * @param {number} width
+ * @param {number} height
+ * @returns {{width:number,height:number,data:Uint8Array}}
+ */
+function createTransparentSurface(width, height) {
+  return { width, height, data: new Uint8Array(width * height * 4) };
+}
+
+/**
+ * Draw the rainbow squiggle + sparkles centered on a surface.
+ * @param {{width:number,height:number,data:Uint8Array}} surface
+ * @param {{scale?: number, radius?: number}} [options]
+ */
+function drawSquiggle(surface, options = {}) {
+  const { scale = 0.9, radius = 0.07 } = options;
+  const size = surface.width;
+  const toX = (t) => (0.5 + (t - 0.5) * scale) * size;
+  const toY = (t) => (0.5 + (t - 0.5) * scale) * size;
+  const brushRadius = radius * size;
+  const samples = Math.max(40, Math.round(size / 5));
+  for (let i = 0; i <= samples; i += 1) {
+    const t = i / samples;
+    const x = toX(0.16 + 0.68 * t);
+    const y = toY(0.56 + 0.28 * Math.sin(t * Math.PI * 2.2 + 0.5) - 0.1 * Math.cos(t * Math.PI * 1.1));
+    const color = RAINBOW[Math.min(RAINBOW.length - 1, Math.floor(t * RAINBOW.length))];
+    fillDisc(surface, x, y, brushRadius, color);
+  }
+  drawSparkle(surface, toX(0.8), toY(0.24), Math.round(size * 0.032 * scale), [255, 210, 63]);
+  drawSparkle(surface, toX(0.24), toY(0.22), Math.round(size * 0.024 * scale), [76, 201, 240]);
+}
+
+function renderIconOnly(size) {
+  const surface = createSurface(size, size, PAPER);
+  drawSquiggle(surface, { scale: 0.94, radius: 0.072 });
+  return surface.data;
+}
+
+function renderForeground(size) {
+  const surface = createTransparentSurface(size, size);
+  drawSquiggle(surface, { scale: 0.62, radius: 0.05 });
+  return surface.data;
+}
+
+function renderSplash(size, dark) {
+  const background = dark ? [21, 16, 32] : [247, 239, 223];
+  const dot = dark ? [42, 34, 60] : [236, 226, 207];
+  const surface = createSurface(size, size, background);
+  const grid = Math.round(size / 24);
+  for (let y = grid; y < size; y += grid) {
+    for (let x = grid; x < size; x += grid) fillRect(surface, x, y, 2, 2, dot);
+  }
+  drawSquiggle(surface, { scale: 0.34, radius: 0.03 });
+  return surface.data;
+}
+
+const RES_DIR = resolve(ROOT, 'resources');
+mkdirSync(RES_DIR, { recursive: true });
+
+const androidOutputs = [
+  { file: 'icon-only.png', data: renderIconOnly(1024) },
+  { file: 'icon-foreground.png', data: renderForeground(1024) },
+  { file: 'icon-background.png', data: createSurface(1024, 1024, PAPER).data },
+  { file: 'splash.png', data: renderSplash(2732, false) },
+  { file: 'splash-dark.png', data: renderSplash(2732, true) },
+];
+for (const output of androidOutputs) {
+  const size = output.file.startsWith('splash') ? 2732 : 1024;
+  writeFileSync(resolve(RES_DIR, output.file), encodePng(size, size, output.data));
+}
+console.log('resources/ generated for capacitor-assets');
+

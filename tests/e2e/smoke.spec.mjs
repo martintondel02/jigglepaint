@@ -45,6 +45,7 @@ const REQUIRED_HOOKS = [
   'exportGif',
   'exportVideo',
   'exportPng',
+  'isNative',
 ];
 
 test.describe('JigglePaint smoke', () => {
@@ -63,6 +64,8 @@ test.describe('JigglePaint smoke', () => {
         ready: api.ready === true,
         version: api.version,
         missing: required.filter((key) => typeof api[key] !== 'function'),
+        isNative: typeof api.isNative === 'function' ? api.isNative() : null,
+        capacitorBridge: typeof window.Capacitor,
         bodyText: document.body.innerText.slice(0, 300),
       };
     }, REQUIRED_HOOKS);
@@ -72,6 +75,39 @@ test.describe('JigglePaint smoke', () => {
     ).toBe(true);
     expect(hooks.version, 'window.__jiggle.version should match package version').toBe(APP_VERSION);
     expect(hooks.missing, `Missing __jiggle hook functions: ${hooks.missing.join(', ')}`).toEqual([]);
+    // v0.3.0: the same build runs in a browser and in the Capacitor shell. A plain
+    // browser must never take the native share/filesystem path.
+    expect(
+      hooks.isNative,
+      'window.__jiggle.isNative() must be false in a normal browser',
+    ).toBe(false);
+    expect(
+      hooks.capacitorBridge,
+      'window.Capacitor (Capacitor bridge) should not exist in a plain browser',
+    ).toBe('undefined');
+
+    // The service worker must still register on the web build (it is skipped only
+    // inside the native shell, which is already fully offline).
+    const serviceWorkerRegistered = await page
+      .waitForFunction(
+        async () => {
+          if (!('serviceWorker' in navigator)) return false;
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          return registrations.some((registration) =>
+            [registration.active, registration.installing, registration.waiting].some(
+              (worker) => typeof worker?.scriptURL === 'string' && worker.scriptURL.includes('sw.js'),
+            ),
+          );
+        },
+        undefined,
+        { timeout: 10_000, polling: 100 },
+      )
+      .then(() => true)
+      .catch(() => false);
+    expect(
+      serviceWorkerRegistered,
+      'the service worker (sw.js) should still register in the browser build',
+    ).toBe(true);
 
     const canvas = await resolveCanvas(page);
     await expect(canvas).toBeVisible();

@@ -1,4 +1,24 @@
-# JigglePaint on Android — Capacitor packaging plan
+# JigglePaint on Android — Capacitor packaging runbook
+
+> **Status (v0.3.0, 2026-12-08): implemented and shipped.** The repo now contains a
+> working Capacitor 9 Android project (`android/`), a signed release APK attached to the
+> GitHub release, a CI workflow that builds APKs, native share-sheet delivery for
+> GIF/MP4/PNG exports, themed status bar, export haptics, hardware back-button handling,
+> generated adaptive icons + splash screens, and `npm run android:*` scripts.
+>
+> Practical notes from the build:
+> - Capacitor 9.1.1, AGP 9.4.1, Gradle 9.8.2, JDK 21, `minSdk 26`, `targetSdk 37`,
+>   `compileSdk 37` minor `2` (Android 17 platform from the SDK preview channel:
+>   `sdkmanager --channel=2 --install "platforms;android-37.2" "build-tools;37.0.0"`).
+> - The release keystore is committed deliberately at
+>   `android/app/jigglepaint-release.jks` (password/alias: `jigglepaint`) so sideload
+>   updates stay installable. Replace it with your own secret key before any Play Store
+>   release.
+> - Exports are written to the WebView cache via `@capacitor/filesystem` and opened with
+>   `@capacitor/share`; the web build remains the fallback (normal download).
+> - Remaining work is Phase D only: Play Store listing, privacy policy page, production
+>   signing key, and Data Safety form.
+
 
 Status: **plan** (web app + PWA are implemented; native shell is a later milestone).
 Owner: qa-harness. Audience: whoever builds the Android wrapper. Keep this file in
