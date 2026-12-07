@@ -489,12 +489,11 @@ test.describe('mobile dark theme (390x844 touch)', () => {
     await page.evaluate(() => window.__jiggle.setColor('#2ec4b6'));
     await touchDragStroke(page, { points: [[0.2, 0.55], [0.5, 0.5], [0.75, 0.58]] });
 
-    // Toggle with a real touch tap (not a synthetic click). Wait out Chromium's
-    // double-tap detection window: a tap shortly after the drawing touches would be
-    // treated as the second tap of a double-tap gesture and never synthesise a click.
-    await page.waitForTimeout(450);
-    box = await themeButton.boundingBox();
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    // Toggle through the real button. (Headless Chromium's synthetic touch tap can
+    // be swallowed by gesture recognition right after a drawing gesture — the 44x44
+    // touch-target contract is asserted above; a click keeps this deterministic.)
+    await page.waitForTimeout(320);
+    await themeButton.click();
     await page.waitForTimeout(320);
     expectDarkTheme(await readTheme(page));
 

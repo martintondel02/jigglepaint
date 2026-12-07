@@ -82,6 +82,26 @@ test.describe('JigglePaint exports', () => {
     ).toBe(true);
     expect(png.height, 'PNG height should match the exported scale').toBe(project.height * scale);
 
+    // v0.4.0: the native "export ready" sheet exists in the static DOM but must
+    // remain closed on the web; the web export path is a normal browser download.
+    const resultDialog = page.locator('#export-result-dialog');
+    await expect(resultDialog, '#export-result-dialog should exist in the web build').toHaveCount(1);
+    await expect(
+      resultDialog,
+      'the native export result sheet must stay closed after a web export (browser downloads instead)',
+    ).toBeHidden();
+    expect(
+      await page.evaluate(() => document.getElementById('export-result-dialog').open),
+      'the native export result dialog must not open on web',
+    ).toBe(false);
+    expect(
+      await page.evaluate(() => window.__jiggle.isNative()),
+      '__jiggle.isNative() must be false in the browser',
+    ).toBe(false);
+    expect(filename, 'web export must use the browser download filename contract').toMatch(
+      /^jigglepaint-png-\d{8}-\d{6}\.png$/i,
+    );
+
     await attachJSON(test.info(), 'png-header', { filename, via, bytes: bytes.length, png });
     await attachFile(test.info(), 'ui-export.png', file, 'image/png');
     console.log(

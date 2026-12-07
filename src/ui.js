@@ -10,6 +10,7 @@ import { BG_OPTIONS, PALETTE, contrastInk, rgbaString } from './engine/color.js'
 import { BRUSHES } from './engine/brushes.js';
 import { CANVAS_PRESETS } from './engine/project.js';
 import { drawBrushSample } from './engine/renderer.js';
+import { mimeForBlob } from './native.js';
 
 const PREVIEW_WIDTH = 120;
 const PREVIEW_HEIGHT = 34;
@@ -91,6 +92,16 @@ export function initUI(app) {
     confirmText: $('confirm-text'),
     confirmOk: $('confirm-ok'),
     confirmCancel: $('confirm-cancel'),
+    exportResultDialog: /** @type {HTMLDialogElement} */ ($('export-result-dialog')),
+    exportResultTitle: $('export-result-title'),
+    exportResultPreview: $('export-result-preview'),
+    exportResultMeta: $('export-result-meta'),
+    resultSave: $('btn-result-save'),
+    resultCopy: $('btn-result-copy'),
+    resultShare: $('btn-result-share'),
+    resultSnapchat: $('btn-result-snapchat'),
+    resultClose: $('btn-result-close'),
+    resultDone: $('btn-result-done'),
     toast: $('toast'),
   };
 
@@ -113,6 +124,9 @@ export function initUI(app) {
     },
     /** @type {{supported: boolean, mimeType: string|null, label: string}|null} */
     videoInfo: null,
+    /** @type {{blob: Blob, filename: string, mimeType: string}|null} */
+    exportResult: null,
+    resultObjectUrl: '',
     toastTimer: 0,
     abortController: null,
     exporting: false,
@@ -599,6 +613,134 @@ export function initUI(app) {
     });
   }
 
+  /* ----------------------------- export result sheet (native Android) ----------------------------- */
+
+  function cleanupExportResult() {
+    if (state.resultObjectUrl) {
+      URL.revokeObjectURL(state.resultObjectUrl);
+      state.resultObjectUrl = '';
+    }
+    state.exportResult = null;
+    refs.exportResultPreview.replaceChildren();
+  }
+
+  /**
+   * Show the native "export ready" sheet with Save to Photos / Copy / Share /
+   * Snapchat actions.
+   * @param {{blob: Blob, filename: string, format: 'gif'|'video'|'png'}} result
+   */
+  async function openExportResult({ blob, filename, format }) {
+    const mimeType = mimeForBlob(blob, filename);
+    state.exportResult = { blob, filename, mimeType };
+    if (state.resultObjectUrl) URL.revokeObjectURL(state.resultObjectUrl);
+    state.resultObjectUrl = URL.createObjectURL(blob);
+
+    refs.exportResultPreview.replaceChildren();
+    if (mimeType.startsWith('video/')) {
+      const video = document.createElement('video');
+      video.src = state.resultObjectUrl;
+      video.className = 'export-result-media';
+      video.controls = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.muted = true;
+      video.playsInline = true;
+      refs.exportResultPreview.appendChild(video);
+    } else {
+      const image = document.createElement('img');
+      image.src = state.resultObjectUrl;
+      image.alt = 'Preview of the exported drawing';
+      image.className = 'export-result-media';
+      refs.exportResultPreview.appendChild(image);
+    }
+
+    const label = format === 'video' ? 'video' : format.toUpperCase();
+    refs.exportResultTitle.textContent = `Your ${label} is ready`;
+    refs.exportResultMeta.textContent = `${filename} · ${formatBytes(blob.size)}`;
+    refs.resultSave.classList.remove('is-hidden');
+    refs.resultCopy.classList.remove('is-hidden');
+    refs.resultShare.classList.remove('is-hidden');
+    refs.resultSnapchat.classList.add('is-hidden');
+    try {
+      const targets = await app.getShareTargets();
+      if (targets && targets.apps && targets.apps['com.snapchat.android']) {
+        refs.resultSnapchat.classList.remove('is-hidden');
+      }
+    } catch {
+      /* Snapchat button stays hidden when targets cannot be queried */
+    }
+    if (!refs.exportResultDialog.open) refs.exportResultDialog.showModal();
+    refs.resultSave.focus();
+  }
+
+  function closeExportResult() {
+    if (refs.exportResultDialog.open) refs.exportResultDialog.close();
+  }
+
+  /**
+   * @param {(result: {blob: Blob, filename: string, mimeType: string}) => Promise<void>} handler
+   */
+  async function withExportResult(handler) {
+    const current = state.exportResult;
+    if (!current) return;
+    try {
+      await handler(current);
+    } catch (error) {
+      toast(`Could not deliver the file — ${error instanceof Error ? error.message : error}`, {
+        error: true,
+        duration: 5200,
+      });
+    }
+  }
+
+  refs.resultClose.addEventListener('click', closeExportResult);
+  refs.resultDone.addEventListener('click', closeExportResult);
+  refs.exportResultDialog.addEventListener('click', (event) => {
+    if (event.target === refs.exportResultDialog) closeExportResult();
+  });
+  refs.exportResultDialog.addEventListener('close', () => {
+    cleanupExportResult();
+  });
+  refs.resultSave.addEventListener('click', () =>
+    withExportResult(async ({ blob, filename }) => {
+      const result = await app.saveExportToGallery(blob, filename);
+      if (result.saved) toast(`Saved to ${result.location || 'your gallery'}`);
+      else toast('Could not save to your gallery', { error: true, duration: 5200 });
+    }),
+  );
+  refs.resultCopy.addEventListener('click', () =>
+    withExportResult(async ({ blob, filename }) => {
+      const result = await app.copyExport(blob, filename);
+      toast(result.copied ? 'Copied — paste it into a chat' : 'Could not copy the file', {
+        error: !result.copied,
+      });
+    }),
+  );
+  refs.resultShare.addEventListener('click', () =>
+    withExportResult(async ({ blob, filename }) => {
+      closeExportResult();
+      const result = await app.shareExport(blob, filename);
+      if (result.started) setStatus('Share sheet opened');
+    }),
+  );
+  refs.resultSnapchat.addEventListener('click', () =>
+    withExportResult(async ({ blob, filename }) => {
+      closeExportResult();
+      const direct = await app.shareExport(blob, filename, 'com.snapchat.android');
+      if (direct.started) {
+        setStatus('Opening Snapchat…');
+        return;
+      }
+      const fallback = await app.shareExport(blob, filename);
+      if (fallback.started) {
+        setStatus('Share sheet opened');
+        toast('Could not open Snapchat directly — choose an app from the share sheet');
+      } else {
+        toast('Could not open the share sheet', { error: true });
+      }
+    }),
+  );
+
   /* ----------------------------- export UI ----------------------------- */
 
   /**
@@ -843,13 +985,14 @@ export function initUI(app) {
       if (controller.signal.aborted) throw new DOMException('Export cancelled', 'AbortError');
       setProgress(1, 'Saving…');
       closeExportDialog(true);
-      const delivery = await app.deliverExport(blob, filename);
-      if (delivery.native) {
-        toast(`${format.toUpperCase()} ready — share or save it from the Android sheet`);
+      if (app.isNative()) {
+        await openExportResult({ blob, filename, format });
+        setStatus('Export ready');
       } else {
+        await app.deliverExport(blob, filename);
         toast(`${format.toUpperCase()} saved — ${formatBytes(blob.size)}`);
+        setStatus('Export complete');
       }
-      setStatus('Export complete');
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
         toast('Export cancelled');

@@ -19,6 +19,24 @@
 > - Remaining work is Phase D only: Play Store listing, privacy policy page, production
 >   signing key, and Data Safety form.
 
+## Export delivery plugin (`ExportSaverPlugin`)
+
+The Android app delivers exports through a small in-repo Capacitor plugin
+(`android/app/src/main/java/com/jigglepaint/app/ExportSaverPlugin.java`) instead of
+relying on the generic share plugin, so camera-roll saving and app-targeted shares work:
+
+| JS method (`src/native.js`) | Native behaviour |
+|---|---|
+| `saveExportToGalleryNative(blob, filename)` | On Android 10+: `MediaStore` insert into `Pictures/JigglePaint` (images/GIF/PNG) or `Movies/JigglePaint` (MP4/WebM), using `IS_PENDING` so half-written files never appear in the gallery. Android 8/9 writes to the public folder and runs `MediaScannerConnection`; `WRITE_EXTERNAL_STORAGE` is declared with `maxSdkVersion=28` and requested at runtime only there. |
+| `shareExportNative(blob, filename, packageName?)` | Writes the bytes to the app cache, exposes them through the existing `FileProvider` (`${applicationId}.fileprovider`), and fires `ACTION_SEND` with the correct MIME type and `EXTRA_STREAM`. With a package name it targets that app directly (e.g. `com.snapchat.android`); otherwise it opens the system chooser. |
+| `copyExportNative(blob, filename)` | Puts a `ClipData` content URI on the clipboard so the GIF can be pasted into chat apps. |
+| `getNativeShareTargets()` | Reports which known apps (Snapchat, Instagram, WhatsApp, Telegram, Messages, Facebook) are installed. Package visibility is declared via `<queries>` in `AndroidManifest.xml`. |
+
+The JS exposes these through `app.saveExportToGallery/shareExport/copyExport/getShareTargets`
+and the UI shows the post-export **result sheet** (`#export-result-dialog`) only when
+`isNative()` is true; the web build keeps the normal download flow.
+
+
 
 Status: **plan** (web app + PWA are implemented; native shell is a later milestone).
 Owner: qa-harness. Audience: whoever builds the Android wrapper. Keep this file in

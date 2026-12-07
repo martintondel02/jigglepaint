@@ -181,3 +181,106 @@ export async function hapticSuccess() {
 export function notifyThemeChange(theme) {
   window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { theme } }));
 }
+
+/* -------------------------------------------------------------------------- */
+/* Export delivery: save to gallery, share (incl. Snapchat), copy, targets     */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Best MIME type for a generated export.
+ * @param {Blob} blob
+ * @param {string} filename
+ * @returns {string}
+ */
+export function mimeForBlob(blob, filename) {
+  if (blob && typeof blob.type === 'string' && blob.type.includes('/')) return blob.type;
+  const name = String(filename || '').toLowerCase();
+  if (name.endsWith('.gif')) return 'image/gif';
+  if (name.endsWith('.png')) return 'image/png';
+  if (name.endsWith('.mp4')) return 'video/mp4';
+  if (name.endsWith('.webm')) return 'video/webm';
+  return 'application/octet-stream';
+}
+
+/** @returns {boolean} true when the native gallery/share plugin is available */
+export function isGallerySaveSupported() {
+  return isNativeApp() && Boolean(plugin('ExportSaver'));
+}
+
+/**
+ * Save an exported file to the Android gallery ("camera roll"):
+ * Pictures/JigglePaint for GIF/PNG, Movies/JigglePaint for video.
+ * @param {Blob} blob
+ * @param {string} filename
+ * @returns {Promise<{saved: boolean, uri?: string, location?: string}>}
+ */
+export async function saveExportToGalleryNative(blob, filename) {
+  const saver = plugin('ExportSaver');
+  if (!isNativeApp() || !saver) return { saved: false };
+  const data = await blobToBase64(blob);
+  const result = await saver.saveToGallery({
+    data,
+    filename,
+    mimeType: mimeForBlob(blob, filename),
+  });
+  await hapticSuccess();
+  return {
+    saved: Boolean(result && result.saved),
+    uri: result && result.uri,
+    location: result && result.location,
+  };
+}
+
+/**
+ * Open the Android share sheet, or share straight to a specific app
+ * (e.g. `com.snapchat.android`).
+ * @param {Blob} blob
+ * @param {string} filename
+ * @param {string|null} [packageName]
+ * @returns {Promise<{started: boolean, reason?: string}>}
+ */
+export async function shareExportNative(blob, filename, packageName = null) {
+  const saver = plugin('ExportSaver');
+  if (!isNativeApp() || !saver) return { started: false, reason: 'unsupported' };
+  const data = await blobToBase64(blob);
+  const result = await saver.share({
+    data,
+    filename,
+    mimeType: mimeForBlob(blob, filename),
+    packageName: packageName || null,
+  });
+  return { started: Boolean(result && result.started), reason: result && result.reason };
+}
+
+/**
+ * Copy an export to the Android clipboard so it can be pasted into a chat.
+ * @param {Blob} blob
+ * @param {string} filename
+ * @returns {Promise<{copied: boolean}>}
+ */
+export async function copyExportNative(blob, filename) {
+  const saver = plugin('ExportSaver');
+  if (!isNativeApp() || !saver) return { copied: false };
+  const data = await blobToBase64(blob);
+  const result = await saver.copyToClipboard({
+    data,
+    filename,
+    mimeType: mimeForBlob(blob, filename),
+  });
+  return { copied: Boolean(result && result.copied) };
+}
+
+/**
+ * Which known share-target apps are installed (Snapchat, Instagram, …)?
+ * @returns {Promise<{apps: Record<string, boolean>}>}
+ */
+export async function getNativeShareTargets() {
+  const saver = plugin('ExportSaver');
+  if (!isNativeApp() || !saver) return { apps: {} };
+  try {
+    const result = await saver.getShareTargets();
+    return { apps: (result && result.apps) || {} };
+  } catch {
+    return { apps: {} };
+  }
+}

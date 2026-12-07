@@ -1,6 +1,6 @@
 {
   "name": "jigglepaint",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "JigglePaint - draw wiggly pixel art in the browser and export it as GIF or video.",
   "type": "module",

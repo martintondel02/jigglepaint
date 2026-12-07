@@ -40,7 +40,8 @@ app via [Capacitor](https://capacitorjs.com/).
 **Requires:** Android 8.0+ (API 26). Works offline, no permissions beyond internet for the WebView shell.
 
 <div align="center">
-  <img src="docs/screenshots/android-light.png" alt="JigglePaint running on a Nothing Phone (Android 17)" width="300" />
+  <img src="docs/screenshots/android-light.png" alt="JigglePaint running on a Nothing Phone (Android 17)" width="290" />
+  <img src="docs/screenshots/android-export.png" alt="Android export sheet: Save to Photos, Copy, Share, Snapchat" width="290" />
 </div>
 
 > The APK is signed with a development key that is committed in the repo so sideload updates keep
@@ -63,7 +64,13 @@ app via [Capacitor](https://capacitorjs.com/).
   - **GIF** — 10–20 fps, 1–4 s loop, 1–3× resolution, 32–256 colors, infinite loop.
   - **Video** — MP4 (H.264) where supported, WebM (VP9/VP8) otherwise, 24–60 fps.
   - **PNG** — a still of the current wiggle moment.
-  - In the Android app, exports open the native share sheet; on the web they download directly.
+  - On the web, exports download directly.
+- **Android export sheet** — after exporting, a result sheet shows a live GIF/video preview with:
+  - **Save to Photos** — writes the GIF/PNG to `Pictures/JigglePaint` or the video to
+    `Movies/JigglePaint` via Android MediaStore (camera roll).
+  - **Copy** — puts the file on the clipboard so it can be pasted into a chat.
+  - **Share…** — the standard Android share sheet.
+  - **Snapchat** — one tap opens Snapchat with the actual GIF attached, ready to send.
 - **Mobile-first** — real responsive layout, canvas-first ordering, 44 px touch targets, pointer
   events for mouse / finger / stylus.
 - **Offline PWA** — installable, service worker app-shell cache.
@@ -172,6 +179,8 @@ See [**PLAN.md**](PLAN.md) for the full product plan. Highlights:
 - ✅ v0.2 — light/dark themes.
 - ✅ v0.3 — Android app (Capacitor): share sheet, haptics, status bar, signed APK, CI build,
   GitHub releases.
+- ✅ v0.4 — Android export sheet: **save to camera roll**, copy to clipboard,
+  **one-tap Snapchat share**, native share intents via a custom MediaStore/FileProvider plugin.
 - 🔜 Frame timeline + onion skin (the one big WigglyPaint-parity feature).
 - 🔜 Palette presets, background image layers, more canvas ratios, local gallery.
 - 🔜 WebCodecs MP4 export, transparent GIF, export presets for social platforms.

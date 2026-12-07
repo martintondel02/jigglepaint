@@ -21,9 +21,17 @@ import {
   readProjectFile,
   saveAutosave,
 } from './storage.js';
-import { deliverExportNative, initNative, isNativeApp } from './native.js';
+import {
+  copyExportNative,
+  deliverExportNative,
+  getNativeShareTargets,
+  initNative,
+  isNativeApp,
+  saveExportToGalleryNative,
+  shareExportNative,
+} from './native.js';
 
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.4.0';
 const SAVE_DEBOUNCE_MS = 450;
 const DEFAULT_GIF = Object.freeze({ fps: 12, duration: 2, scale: 2, maxColors: 128 });
 const DEFAULT_VIDEO = Object.freeze({ fps: 30, duration: 2, scale: 2 });
@@ -675,6 +683,58 @@ class JiggleApp {
     }
     downloadBlob(blob, filename);
     return { native: false, shared: false };
+  }
+
+  /** @returns {boolean} true when running inside the Android app */
+  isNative() {
+    return isNativeApp();
+  }
+
+  /**
+   * Save an export to the device gallery (Android only).
+   * @param {Blob} blob
+   * @param {string} filename
+   * @returns {Promise<{saved: boolean, uri?: string, location?: string}>}
+   */
+  async saveExportToGallery(blob, filename) {
+    if (!isNativeApp()) return { saved: false };
+    return saveExportToGalleryNative(blob, filename);
+  }
+
+  /**
+   * Share an export through the Android share sheet, or directly to an app.
+   * On the web this falls back to a normal download.
+   * @param {Blob} blob
+   * @param {string} filename
+   * @param {string|null} [packageName]
+   * @returns {Promise<{started?: boolean, web?: boolean, reason?: string}>}
+   */
+  async shareExport(blob, filename, packageName = null) {
+    if (!isNativeApp()) {
+      downloadBlob(blob, filename);
+      return { web: true };
+    }
+    return shareExportNative(blob, filename, packageName);
+  }
+
+  /**
+   * Copy an export to the Android clipboard (Android only).
+   * @param {Blob} blob
+   * @param {string} filename
+   * @returns {Promise<{copied: boolean}>}
+   */
+  async copyExport(blob, filename) {
+    if (!isNativeApp()) return { copied: false };
+    return copyExportNative(blob, filename);
+  }
+
+  /**
+   * Which share-target apps are installed on the device (Android only).
+   * @returns {Promise<{apps: Record<string, boolean>}>}
+   */
+  async getShareTargets() {
+    if (!isNativeApp()) return { apps: {} };
+    return getNativeShareTargets();
   }
 
   /* ----------------------------- persistence ----------------------------- */

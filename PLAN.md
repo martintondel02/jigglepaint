@@ -3,7 +3,7 @@
 **One-liner:** a browser-based drawing toy where every line wiggles, with a candy-pixel
 palette and one-tap export to looping GIF or video — built to become an Android app later.
 
-**Status:** v0.3.0 (2026-12-08) — browser MVP, light/dark themes and the **Android app** are built and verified. This document is the living
+**Status:** v0.4.0 (2026-12-08) — browser MVP, light/dark themes, the **Android app** and native **export delivery** (save to camera roll, clipboard, Snapchat share) are built and verified. This document is the living
 plan: what shipped, the competitive snapshot, the architecture we chose, and the milestone
 roadmap to the Android app and beyond.
 
@@ -39,7 +39,7 @@ A working, tested browser app (`npm run dev` → `http://127.0.0.1:4180`):
 | Export | Animated **GIF** (fps/length/size/colors options, loops forever), **video** (MP4 where supported, WebM fallback, 24/30/60 fps, 1×–3× scale), **PNG** snapshot |
 | Mobile | Responsive layout with canvas-first ordering, horizontal palette/brush scroll rows, 44 px touch targets, pointer/touch/stylus input (`pointerdown` + coalesced events) |
 | PWA | Web app manifest, 192/512/maskable icons, generated SVG icon + favicon, network-first service worker (offline app shell), installable |
-| Android | Capacitor 9 app (minSdk 26, targetSdk 36): native share-sheet delivery of GIF/MP4/PNG exports, haptics, themed status bar, hardware back handling, adaptive icons + splash, signed release APK |
+| Android | Capacitor 9 app (minSdk 26, targetSdk 37): post-export result sheet with **Save to camera roll** (MediaStore → `Pictures/JigglePaint`, `Movies/JigglePaint`), **Copy** to clipboard, **Share** sheet and one-tap **Snapchat** share via a custom `ExportSaver` plugin; haptics, themed status bar, hardware back handling, adaptive icons + splash, signed release APK |
 | Distribution | Public GitHub repo, GitHub Releases with APK + SHA-256, GitHub Actions APK build, GitHub Pages web deploy |
 | Quality | 52 unit tests (engine + exporters), Playwright E2E suite (desktop + mobile + real exports + dark mode, ffprobe-validated), console-error-free boot |
 | Perf/scale | No frameworks, no build step, no CDN, ~0 runtime dependencies except vendored `gifenc`; deterministic rendering so screen pixels match exported frames |

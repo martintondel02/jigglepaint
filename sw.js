@@ -5,7 +5,7 @@
  * updates are never stale), with a cache fallback for offline use. The app
  * shell is pre-cached on install; exporters are cached opportunistically.
  */
-const CACHE_NAME = 'jigglepaint-v1';
+const CACHE_NAME = 'jigglepaint-v2';
 
 const APP_SHELL = [
   './',

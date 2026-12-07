@@ -298,6 +298,47 @@
       </div>
     </dialog>
 
+    <dialog id="export-result-dialog" class="dialog export-result-dialog" aria-labelledby="export-result-title">
+      <div class="dialog-inner">
+        <header class="dialog-head">
+          <h2 id="export-result-title">Your GIF is ready</h2>
+          <button id="btn-result-close" class="btn btn-icon dialog-close" type="button" aria-label="Close export result">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+          </button>
+        </header>
+
+        <div id="export-result-preview" class="export-result-preview" aria-label="Preview of the exported file"></div>
+        <p id="export-result-meta" class="export-result-meta"></p>
+
+        <div class="export-result-actions">
+          <button id="btn-result-save" class="btn btn-result-action" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span>Save to Photos</span>
+          </button>
+          <button id="btn-result-copy" class="btn btn-result-action" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.2" /></svg>
+            <span>Copy</span>
+          </button>
+          <button id="btn-result-share" class="btn btn-result-action btn-primary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4-4 4M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span>Share…</span>
+          </button>
+          <button id="btn-result-snapchat" class="btn btn-result-action btn-snapchat" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 0 5 2.2 5 5.2 0 1.5-.2 2.6-.4 3.4.8.4 1.6.6 2.4.6.6 0 1.1.4 1.1 1 0 .9-1.3 1.7-2.9 2.1-.3.7-.8 1.1-1.5 1.2-.5.1-1.1.5-1.8 1-.7.5-1.5.8-2.4.8s-1.9-.3-2.6-.9c-.6-.5-1.2-.8-1.7-.9-.7-.1-1.2-.5-1.5-1.2-1.6-.4-2.9-1.2-2.9-2.1 0-.6.5-1 1.1-1 .8 0 1.6-.2 2.4-.6-.2-.8-.4-1.9-.4-3.4C7 5.2 9 3 12 3Z" fill="currentColor" /></svg>
+            <span>Snapchat</span>
+          </button>
+        </div>
+
+        <p class="export-note">
+          Save it to your camera roll, copy it to paste into a chat, or send the actual
+          GIF/video straight to another app.
+        </p>
+        <div class="dialog-actions">
+          <button id="btn-result-done" class="btn" type="button">Done</button>
+        </div>
+      </div>
+    </dialog>
+
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <div id="live-region" class="visually-hidden" aria-live="polite"></div>
 

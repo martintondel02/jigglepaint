@@ -131,6 +131,16 @@ test.describe('JigglePaint smoke', () => {
     expect(Array.isArray(state.palette), 'getState().palette must be an array').toBe(true);
     expect(state.palette.length, 'getState().palette must expose 18 colours').toBe(18);
 
+    // v0.4.0 native post-export result sheet: it ships in the static DOM but is
+    // native-only — on the web it must exist and stay closed.
+    const resultDialog = page.locator('#export-result-dialog');
+    await expect(resultDialog, '#export-result-dialog should exist in the web build').toHaveCount(1);
+    await expect(resultDialog, 'the native export result sheet must be closed on web').toBeHidden();
+    expect(
+      await page.evaluate(() => document.getElementById('export-result-dialog').open),
+      'the native export result dialog must not be open on web',
+    ).toBe(false);
+
     const desktopShot = await screenshot(page, 'desktop');
     test.info().annotations.push({
       type: 'evidence',

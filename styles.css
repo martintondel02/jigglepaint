@@ -1384,3 +1384,65 @@ html.is-native-app .topbar {
 html.is-native-app .bottombar {
   padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
 }
+
+/* ==========================================================================
+   Export result sheet (native Android: save to Photos / copy / share / Snapchat)
+   ========================================================================== */
+
+.export-result-dialog {
+  width: min(94vw, 440px);
+}
+
+.export-result-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  max-height: 260px;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: 12px;
+  background: var(--field-bg);
+}
+
+.export-result-preview .export-result-media {
+  display: block;
+  max-width: 100%;
+  max-height: 258px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.export-result-meta {
+  margin: -4px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--fg-soft);
+  overflow-wrap: anywhere;
+}
+
+.export-result-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.btn-result-action {
+  justify-content: flex-start;
+  min-height: 46px;
+  font-size: 13px;
+  padding: 8px 12px;
+}
+
+.btn-snapchat {
+  background: #fffc00;
+  color: #1f1d2b;
+}
+
+.btn-snapchat:hover:not(:disabled) {
+  background: #fff83d;
+}
+
+.is-hidden {
+  display: none !important;
+}
