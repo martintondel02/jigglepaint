@@ -1,0 +1,7 @@
+node_modules/
+playwright-report/
+test-results/
+tests/e2e/screenshots/
+tests/e2e/downloads/
+.DS_Store
+*.log

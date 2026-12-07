@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="JigglePaint — draw wiggly pixel art in your browser and export it as a looping GIF or video. No sign-up, everything stays on your device."
+    />
+    <meta name="theme-color" content="#f7efdf" />
+    <meta name="color-scheme" content="light" />
+    <title>JigglePaint — draw wiggly pixel art</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="preload" href="assets/fonts/silkscreen-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 34 28" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#ff4d5e" />
+                <stop offset="0.5" stop-color="#ffd23f" />
+                <stop offset="1" stop-color="#4361ee" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M3 21 C 8 4, 13 4, 15 15 S 22 25, 24 12 S 29 4, 31 10"
+              fill="none"
+              stroke="url(#brand-gradient)"
+              stroke-width="5"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="brand-name">Jiggle<span class="brand-accent">Paint</span></span>
+          <span class="brand-tag">draw wiggly pixel art</span>
+        </div>
+        <div class="topbar-actions">
+          <button
+            id="btn-undo"
+            class="btn btn-icon"
+            type="button"
+            aria-label="Undo"
+            title="Undo (Ctrl+Z)"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 9h9a6 6 0 0 1 0 12H8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button
+            id="btn-redo"
+            class="btn btn-icon"
+            type="button"
+            aria-label="Redo"
+            title="Redo (Ctrl+Shift+Z)"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 14 5-5-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M20 9h-9a6 6 0 0 0 0 12h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button
+            id="btn-play"
+            class="btn btn-icon"
+            type="button"
+            aria-label="Pause animation"
+            aria-pressed="false"
+            title="Play / pause (Space)"
+          >
+            <span class="icon-pause" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M8 5h3v14H8zM14 5h3v14h-3z" fill="currentColor" /></svg>
+            </span>
+            <span class="icon-play" aria-hidden="true" hidden>
+              <svg viewBox="0 0 24 24"><path d="M7 4.5 20 12 7 19.5z" fill="currentColor" /></svg>
+            </span>
+          </button>
+          <button id="btn-export" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Export</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workbench">
+        <aside class="panel panel-left" aria-label="Colors, brushes and tools">
+          <section class="panel-section">
+            <h2 class="panel-title">Colors</h2>
+            <div id="palette" class="palette" role="group" aria-label="Color palette"></div>
+            <label class="custom-color">
+              <input id="custom-color" type="color" value="#1f1d2b" aria-label="Pick a custom color" />
+              <span class="custom-color-label">Custom color</span>
+            </label>
+          </section>
+
+          <section class="panel-section">
+            <h2 class="panel-title">Brushes</h2>
+            <div id="brushes" class="brushes" role="group" aria-label="Brushes"></div>
+            <label class="slider-row" for="brush-size">
+              <span class="slider-label">Size</span>
+              <input id="brush-size" class="slider" type="range" min="1" max="24" step="1" value="3" />
+              <output id="brush-size-value" class="slider-value" for="brush-size">3</output>
+            </label>
+          </section>
+
+          <section class="panel-section">
+            <h2 class="panel-title">Tools</h2>
+            <div class="tool-row">
+              <button id="tool-brush" class="btn btn-tool is-active" type="button" aria-pressed="true" title="Brush (B)">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m14 4 6 6-8.5 8.5a3 3 0 0 1-4.2 0l-1.8-1.8a3 3 0 0 1 0-4.2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="m5 19-2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                </svg>
+                <span>Brush</span>
+              </button>
+              <button id="tool-eraser" class="btn btn-tool" type="button" aria-pressed="false" title="Eraser (E)">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m4 15 8-8 5 5-8 8H6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="M9 20h11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                </svg>
+                <span>Eraser</span>
+              </button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="stage" aria-label="Drawing stage">
+          <div class="canvas-shell" id="canvas-shell">
+            <div class="canvas-frame" id="canvas-frame">
+              <canvas
+                id="paint-canvas"
+                width="320"
+                height="320"
+                aria-label="Drawing canvas. Drag with a mouse, finger or stylus to draw."
+              ></canvas>
+              <div class="canvas-hint" id="canvas-hint" aria-hidden="true">
+                <span class="hint-spark">✨</span>
+                <span>drag to draw something wiggly</span>
+              </div>
+              <div class="brush-cursor" id="brush-cursor" aria-hidden="true" hidden></div>
+            </div>
+          </div>
+          <div class="stage-controls">
+            <div class="stage-controls-row">
+              <label class="slider-row slider-row-compact" for="wiggle">
+                <span class="slider-label">Wiggle</span>
+                <input id="wiggle" class="slider" type="range" min="0.2" max="2" step="0.05" value="1" />
+                <output id="wiggle-value" class="slider-value" for="wiggle">100%</output>
+              </label>
+              <label class="slider-row slider-row-compact" for="speed">
+                <span class="slider-label">Speed</span>
+                <input id="speed" class="slider" type="range" min="0.25" max="2.5" step="0.05" value="1" />
+                <output id="speed-value" class="slider-value" for="speed">100%</output>
+              </label>
+            </div>
+            <p class="stage-tip">Tip: draw slowly and let the brush do the wiggling.</p>
+          </div>
+        </section>
+
+        <aside class="panel panel-right" aria-label="Canvas and project settings">
+          <section class="panel-section">
+            <h2 class="panel-title">Canvas</h2>
+            <div id="bg-swatches" class="bg-swatches" role="group" aria-label="Canvas background color"></div>
+            <label class="select-row" for="canvas-size">
+              <span>Canvas size</span>
+              <select id="canvas-size" class="select"></select>
+            </label>
+            <p class="panel-note">Pixel art starts small and is upscaled — that is why it looks so crisp.</p>
+          </section>
+
+          <section class="panel-section">
+            <h2 class="panel-title">Project</h2>
+            <div class="project-actions">
+              <button id="btn-save-project" class="btn btn-small" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v6h7V3M8 14h8v7H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+                Save project
+              </button>
+              <button id="btn-load-project" class="btn btn-small" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v11H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+                Load project
+              </button>
+              <input id="project-file" type="file" accept=".json,application/json" hidden />
+              <button id="btn-clear" class="btn btn-small btn-danger" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+                Clear canvas
+              </button>
+            </div>
+            <p class="panel-note">Autosaved locally. Export GIF or video when you are happy with it.</p>
+          </section>
+
+          <section class="panel-section panel-shortcuts">
+            <h2 class="panel-title">Shortcuts</h2>
+            <ul class="shortcut-list">
+              <li><kbd>B</kbd><span>brush</span></li>
+              <li><kbd>E</kbd><span>eraser</span></li>
+              <li><kbd>Space</kbd><span>play / pause</span></li>
+              <li><kbd>1</kbd>–<kbd>8</kbd><span>brushes</span></li>
+              <li><kbd>Ctrl</kbd>+<kbd>Z</kbd><span>undo</span></li>
+              <li><kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>Z</kbd><span>redo</span></li>
+            </ul>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="bottombar">
+        <p class="bottombar-note">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          Everything stays on your device — no accounts, no uploads.
+        </p>
+        <p id="status-line" class="status-line" role="status">Ready to wiggle</p>
+      </footer>
+    </div>
+
+    <dialog id="export-dialog" class="dialog" aria-labelledby="export-title">
+      <div class="dialog-inner">
+        <header class="dialog-head">
+          <h2 id="export-title">Export your wiggle</h2>
+          <button id="btn-export-close" class="btn btn-icon dialog-close" type="button" aria-label="Close export dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+          </button>
+        </header>
+
+        <div class="export-tabs" role="tablist" aria-label="Export format">
+          <button class="export-tab is-active" type="button" role="tab" id="tab-gif" data-format="gif" aria-selected="true">GIF</button>
+          <button class="export-tab" type="button" role="tab" id="tab-video" data-format="video" aria-selected="false">Video</button>
+          <button class="export-tab" type="button" role="tab" id="tab-png" data-format="png" aria-selected="false">PNG</button>
+        </div>
+
+        <div id="export-options" class="export-options"></div>
+
+        <div class="export-progress" id="export-progress" hidden>
+          <div class="progress-track"><div id="export-progress-bar" class="progress-bar"></div></div>
+          <p id="export-progress-label" class="progress-label">Rendering frames…</p>
+        </div>
+
+        <footer class="dialog-foot">
+          <p id="export-note" class="export-note"></p>
+          <div class="dialog-actions">
+            <button id="btn-export-cancel" class="btn" type="button">Cancel</button>
+            <button id="btn-export-run" class="btn btn-primary" type="button">Export GIF</button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog id="confirm-dialog" class="dialog dialog-small" aria-labelledby="confirm-title">
+      <div class="dialog-inner">
+        <h2 id="confirm-title">Clear canvas?</h2>
+        <p id="confirm-text">This removes every stroke. You can undo it afterwards.</p>
+        <div class="dialog-actions">
+          <button id="confirm-cancel" class="btn" type="button">Cancel</button>
+          <button id="confirm-ok" class="btn btn-danger" type="button">Clear</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+
+    <noscript>
+      <p class="noscript">JigglePaint needs JavaScript to draw. Please enable it and reload.</p>
+    </noscript>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

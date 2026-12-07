@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="JigglePaint">
+  <defs>
+    <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff4d5e"/>
+      <stop offset="0.35" stop-color="#ff8c42"/>
+      <stop offset="0.55" stop-color="#ffd23f"/>
+      <stop offset="0.72" stop-color="#3ddc84"/>
+      <stop offset="0.86" stop-color="#4cc9f0"/>
+      <stop offset="1" stop-color="#7b5cff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#fdfbf4"/>
+  <rect x="3" y="3" width="58" height="58" rx="12" fill="#f7efdf"/>
+  <path d="M12 40 C 18 18, 24 16, 27 32 S 36 46, 40 28 S 50 16, 53 26"
+        fill="none" stroke="url(#rainbow)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M50 13 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffd23f" stroke="#1f1d2b" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>
