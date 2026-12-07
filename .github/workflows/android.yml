@@ -20,7 +20,7 @@ on:
     types: [published]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -43,13 +43,17 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
+      - name: Setup Android SDK packages
         run: |
-          yes | sdkmanager --channel=2 --licenses > /dev/null 2>&1 || true
-          sdkmanager --channel=2 --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+          # GitHub runners ship the Android SDK; use its cmdline-tools directly.
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM="$(command -v sdkmanager || true)"
+          if [ -z "$SDKM" ]; then SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"; fi
+          yes | "$SDKM" --channel=2 --licenses > /dev/null 2>&1 || true
+          "$SDKM" --channel=2 --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+          echo "Android SDK ready: $SDK"
 
       - name: Install npm dependencies
         run: npm ci
